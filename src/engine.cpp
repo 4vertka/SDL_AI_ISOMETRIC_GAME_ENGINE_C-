@@ -23,8 +23,11 @@ Engine::Engine(std::string_view windowName) {
   initTileClip();
 
   int tileSize = 16;
-  initISOEngine(&_isoTileMap, tileSize);
-  setISOMapSize(&_isoTileMap, 16, 16);
+  _worldMap.initISOEngine(&_worldMap._isoTileMap, tileSize);
+  _worldMap.load(Levels::LargeLevel);
+  _worldMap.setISOMapSize(&_worldMap._isoTileMap,
+                          Levels::LargeLevel.at(0).size(),
+                          Levels::LargeLevel.size());
 
   initTexture();
 }
@@ -43,30 +46,25 @@ void Engine::draw() {
   // processTexture.textureRender(renderer, &tilesTexture, mouseRect.x,
   //                              mouseRect.y, &tilesRects.at(0));
 
-  drawIsoMouse();
+  _worldMap.drawIsoMap(renderer.get());
+
+  _worldMap.drawIsoMouse(renderer.get());
 
   SDL_RenderPresent(renderer.get());
 
   SDL_Delay(10);
 }
 
-void Engine::drawIsoMouse() {
-  mousePoint.x = (mouseRect.x / TILESIZE) * TILESIZE;
-  mousePoint.y = (mouseRect.y / TILESIZE) * TILESIZE;
-
-  if ((mousePoint.x / TILESIZE) % 2) {
-    mousePoint.y += TILESIZE * 0.5;
-  }
-
-  tilesTexture.cliprect = tilesRects.at(0);
-
-  processTexture.textureRender(*renderer, &tilesTexture, mousePoint.x,
-                               mousePoint.y);
+void Engine::update() {
+  SDL_GetMouseState(&_worldMap.mouseRect.x, &_worldMap.mouseRect.y);
 }
 
-void Engine::update() { SDL_GetMouseState(&mouseRect.x, &mouseRect.y); }
-
 void Engine::updateInput() {
+
+  const bool *keystate = SDL_GetKeyboardState(NULL);
+
+  float speed = _worldMap.mapScrollSpeed;
+
   SDL_zero(event);
   while (SDL_PollEvent(&event) == true) {
     switch (event.type) {
@@ -93,6 +91,24 @@ void Engine::updateInput() {
       break;
     }
   }
+
+  if (keystate[SDL_SCANCODE_W]) {
+    _worldMap._isoTileMap.scrollY -= speed;
+  }
+  if (keystate[SDL_SCANCODE_A]) {
+    _worldMap._isoTileMap.scrollX -= speed;
+  }
+  if (keystate[SDL_SCANCODE_S]) {
+    _worldMap._isoTileMap.scrollY += speed;
+  }
+  if (keystate[SDL_SCANCODE_D]) {
+    _worldMap._isoTileMap.scrollX += speed;
+  }
+
+  if (_worldMap._isoTileMap.scrollX < -1000)
+    _worldMap._isoTileMap.scrollX = -1000;
+  if (_worldMap._isoTileMap.scrollY < -1000)
+    _worldMap._isoTileMap.scrollY = -1000;
 }
 
 void Engine::setupRect(SDL_FRect *rect, float x, float y, int width,
@@ -107,62 +123,22 @@ void Engine::initTileClip() {
   float x{0}, y{0};
   int i{};
 
-  processTexture.textureInit(&tilesTexture, 0, 0, 0, {0, 0}, {0, 0, 0, 0},
-                             SDL_FLIP_NONE);
+  processTexture.textureInit(&_worldMap.tilesTexture, 0, 0, 0, {0, 0},
+                             {0, 0, 0, 0}, SDL_FLIP_NONE);
 
   for (int i = 0; i < NUM_ISOMETRIC_TILES; ++i) {
     // setupRect(&tilesRects.at(i), x, y, 64, 80);
-    setupRect(&tilesRects.at(i), x, y, 32, 32);
+    setupRect(&_worldMap.tilesRects.at(i), x, y, 32, 32);
     x += 32;
   }
 }
 
 void Engine::initTexture() {
-  if (processTexture.loadTexture(*renderer, &tilesTexture,
+  if (processTexture.loadTexture(*renderer, &_worldMap.tilesTexture,
                                  "assets/spritesheet.png") == false) {
     SDL_Log("loadTexture error\n");
     exit(1);
   }
 }
 
-void Engine::initISOEngine(isoTileMap *isoTileMap, int tileSizeInPixels) {
-  if (isoTileMap == nullptr) {
-    SDL_Log("isoTileMap is nullptr\n");
-    return;
-  }
-
-  if (tileSizeInPixels <= 0) {
-    TILESIZE = 32;
-  } else {
-    TILESIZE = tileSizeInPixels;
-  }
-
-  isoTileMap->scrollX = 0;
-  isoTileMap->scrollY = 0;
-  isoTileMap->mapHeight = 0;
-  isoTileMap->mapWidth = 0;
-}
-
-void Engine::setISOMapSize(isoTileMap *isoTileMap, int width, int height) {
-  if (isoTileMap == nullptr) {
-    SDL_Log("isoTileMap is nullptr\n");
-    return;
-  }
-
-  isoTileMap->mapWidth = width;
-  isoTileMap->mapHeight = height;
-}
-
-void convert2dToISO(point2D *point) {
-  int tmpX = point->x - point->y;
-  int tmpY = (point->x + point->y) / 2;
-
-  point->x = tmpX;
-  point->y = tmpY;
-}
-
-point2D Engine::getTileCoordinates(const point2D &point) const {
-  return {static_cast<int>(point.x / TILESIZE),
-          static_cast<int>(point.y / TILESIZE)};
-}
 } // namespace Core

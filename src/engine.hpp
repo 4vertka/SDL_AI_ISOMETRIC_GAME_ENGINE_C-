@@ -13,18 +13,6 @@ namespace Core {
 constexpr int WINDOW_HEIGHT = 700;
 constexpr int WINDOW_WIDTH = 1200;
 
-struct isoTileMap {
-  int scrollX{};
-  int scrollY{};
-  int mapHeight{};
-  int mapWidth{};
-};
-
-struct point2D {
-  int x{};
-  int y{};
-};
-
 class Engine {
 public:
   Engine(std::string_view windowName);
@@ -42,15 +30,6 @@ public:
 
   void initTexture();
 
-  void initISOEngine(isoTileMap *isoTileMap, int tileSizeInPixels);
-  void setISOMapSize(isoTileMap *isoTileMap, int width, int height);
-
-  void convert2dToISO(point2D *point);
-
-  point2D getTileCoordinates(const point2D &point) const;
-
-  void drawIsoMouse();
-
 private:
   std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window{
       nullptr, SDL_DestroyWindow};
@@ -60,15 +39,8 @@ private:
 
   SDL_Event event;
 
-  SDL_FRect mouseRect;
-
-  textureInfo tilesTexture;
-  std::array<SDL_FRect, NUM_ISOMETRIC_TILES> tilesRects{};
-
   ProcessTexture processTexture;
-  unsigned int TILESIZE{};
 
-  point2D mousePoint;
-  isoTileMap _isoTileMap;
+  WorldMap _worldMap;
 };
 } // namespace Core
