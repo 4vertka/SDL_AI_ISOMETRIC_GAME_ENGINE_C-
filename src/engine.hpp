@@ -30,6 +30,9 @@ public:
 
   void initTexture();
 
+  void getMouseTileClick(float screenX, float screenY, int newTileID);
+  void drawIsoMap();
+
 private:
   std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window{
       nullptr, SDL_DestroyWindow};

@@ -36,8 +36,6 @@ public:
 
   void setTile(int x, int y, int value);
 
-  void drawIsoMap(SDL_Renderer *renderer);
-
   void drawIsoMouse(SDL_Renderer *renderer);
 
   unsigned int TILESIZE{};
@@ -47,9 +45,9 @@ public:
   std::array<SDL_FRect, NUM_ISOMETRIC_TILES> tilesRects{};
   float mapScrollSpeed{5};
   point2D snappedPoint;
+  std::vector<std::vector<int>> _grid{};
 
 private:
-  std::vector<std::vector<int>> _grid{};
   ProcessTexture processTexture;
 };
 

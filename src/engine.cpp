@@ -1,4 +1,5 @@
 #include "engine.hpp"
+#include <cmath>
 #include <stdexcept>
 
 namespace Core {
@@ -43,10 +44,10 @@ void Engine::draw() {
   SDL_SetRenderDrawColor(renderer.get(), 50, 50, 50, 255);
   SDL_RenderClear(renderer.get());
 
-  // processTexture.textureRender(renderer, &tilesTexture, mouseRect.x,
-  //                              mouseRect.y, &tilesRects.at(0));
+  // processTexture.textureRender(*renderer, &_worldMap.tilesTexture,
+  //                              _worldMap.mouseRect.x, _worldMap.mouseRect.y);
 
-  _worldMap.drawIsoMap(renderer.get());
+  drawIsoMap();
 
   _worldMap.drawIsoMouse(renderer.get());
 
@@ -56,59 +57,38 @@ void Engine::draw() {
 }
 
 void Engine::update() {
-  SDL_GetMouseState(&_worldMap.mouseRect.x, &_worldMap.mouseRect.y);
+  uint32_t mouseState =
+      SDL_GetMouseState(&_worldMap.mouseRect.x, &_worldMap.mouseRect.y);
+
+  if (mouseState & SDL_BUTTON_LMASK) {
+    getMouseTileClick(_worldMap.mouseRect.x, _worldMap.mouseRect.y, 2);
+  }
 }
 
 void Engine::updateInput() {
 
   const bool *keystate = SDL_GetKeyboardState(NULL);
-
   float speed = _worldMap.mapScrollSpeed;
 
-  SDL_zero(event);
-  while (SDL_PollEvent(&event) == true) {
-    switch (event.type) {
-
-    case SDL_EVENT_QUIT: {
+  while (SDL_PollEvent(&event)) {
+    if (event.type == SDL_EVENT_QUIT)
       quitLoop = true;
-      break;
-    }
 
-    case SDL_EVENT_KEY_UP: {
-
-      switch (event.key.key) {
-      case SDLK_ESCAPE: {
-        quitLoop = true;
-        break;
+    if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+      if (event.button.button == SDL_BUTTON_LEFT) {
+        getMouseTileClick(event.button.x, event.button.y, 2);
       }
-
-      default:
-        break;
-      }
-    }
-
-    default:
-      break;
     }
   }
 
-  if (keystate[SDL_SCANCODE_W]) {
+  if (keystate[SDL_SCANCODE_W])
     _worldMap._isoTileMap.scrollY -= speed;
-  }
-  if (keystate[SDL_SCANCODE_A]) {
-    _worldMap._isoTileMap.scrollX -= speed;
-  }
-  if (keystate[SDL_SCANCODE_S]) {
+  if (keystate[SDL_SCANCODE_S])
     _worldMap._isoTileMap.scrollY += speed;
-  }
-  if (keystate[SDL_SCANCODE_D]) {
+  if (keystate[SDL_SCANCODE_A])
+    _worldMap._isoTileMap.scrollX -= speed;
+  if (keystate[SDL_SCANCODE_D])
     _worldMap._isoTileMap.scrollX += speed;
-  }
-
-  if (_worldMap._isoTileMap.scrollX < -1000)
-    _worldMap._isoTileMap.scrollX = -1000;
-  if (_worldMap._isoTileMap.scrollY < -1000)
-    _worldMap._isoTileMap.scrollY = -1000;
 }
 
 void Engine::setupRect(SDL_FRect *rect, float x, float y, int width,
@@ -139,6 +119,50 @@ void Engine::initTexture() {
     SDL_Log("loadTexture error\n");
     exit(1);
   }
+}
+
+void Engine::drawIsoMap() {
+  int tile{};
+
+  point2D point;
+  int centerX{16 * 30};
+  int centerY{16 * 5};
+
+  for (int i = 0; i < _worldMap._isoTileMap.mapHeight; ++i) {
+    for (int j = 0; j < _worldMap._isoTileMap.mapWidth; ++j) {
+
+      point.x = (j * _worldMap.TILESIZE) + _worldMap._isoTileMap.scrollX;
+      point.y = (i * _worldMap.TILESIZE) + _worldMap._isoTileMap.scrollY;
+
+      tile = _worldMap._grid.at(i).at(j);
+
+      _worldMap.tilesTexture.cliprect = _worldMap.tilesRects.at(tile);
+
+      _worldMap.convert2dToISO(&point);
+
+      processTexture.textureRender(*renderer, &_worldMap.tilesTexture,
+                                   point.x + centerX - 16,
+                                   point.y + centerY - 16);
+    }
+  }
+}
+
+void Engine::getMouseTileClick(float mouseX, float mouseY, int newTileID) {
+  const int centerX{16 * 30};
+  const int centerY{16 * 5};
+
+  float relX = mouseX - centerX;
+  float relY = mouseY - centerY;
+
+  float worldX = (relX / 2.0f + relY);
+  float worldY = (relY - relX / 2.0f);
+
+  int tileX = static_cast<int>(std::floor(
+      (worldX - _worldMap._isoTileMap.scrollX) / _worldMap.TILESIZE));
+  int tileY = static_cast<int>(std::floor(
+      (worldY - _worldMap._isoTileMap.scrollY) / _worldMap.TILESIZE));
+
+  _worldMap.setTile(tileX, tileY, newTileID);
 }
 
 } // namespace Core

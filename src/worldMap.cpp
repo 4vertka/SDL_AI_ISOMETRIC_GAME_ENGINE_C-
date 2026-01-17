@@ -10,30 +10,10 @@ void WorldMap::load(const std::vector<std::vector<int>> &levelData) {
       (levelData.size() > 0) ? static_cast<int>(levelData.at(0).size()) : 0;
 }
 
-void WorldMap::setTile(int x, int y, int value) { _grid.at(y).at(x) = value; }
-
-void WorldMap::drawIsoMap(SDL_Renderer *renderer) {
-  int tile{};
-
-  point2D point;
-  int centerX{16 * 30};
-  int centerY{16 * 5};
-
-  for (int i = 0; i < _isoTileMap.mapHeight; ++i) {
-    for (int j = 0; j < _isoTileMap.mapWidth; ++j) {
-
-      point.x = (j * TILESIZE) + _isoTileMap.scrollX;
-      point.y = (i * TILESIZE) + _isoTileMap.scrollY;
-
-      tile = _grid.at(i).at(j);
-
-      tilesTexture.cliprect = tilesRects.at(tile);
-
-      convert2dToISO(&point);
-
-      processTexture.textureRender(*renderer, &tilesTexture, point.x + centerX,
-                                   point.y + centerY);
-    }
+void WorldMap::setTile(int x, int y, int value) {
+  if (y >= 0 && y < _isoTileMap.mapHeight && x >= 0 &&
+      x < _isoTileMap.mapWidth) {
+    _grid[y][x] = value;
   }
 }
 
@@ -82,22 +62,31 @@ void WorldMap::drawIsoMouse(SDL_Renderer *renderer) {
   const int centerX{16 * 30};
   const int centerY{16 * 5};
 
-  float relativeX = mouseRect.x - centerX - _isoTileMap.scrollX;
-  float relativeY = mouseRect.y - centerY - _isoTileMap.scrollY;
+  float relX = mouseRect.x - centerX;
+  float relY = mouseRect.y - centerY;
 
-  float gridX = (relativeX / 2.0f + relativeY);
-  float gridY = (relativeY - relativeX / 2.0f);
+  float worldX = (relX / 2.0f + relY);
+  float worldY = (relY - relX / 2.0f);
 
-  snappedPoint.x = static_cast<int>(std::floor(gridX / TILESIZE)) * TILESIZE;
-  snappedPoint.y = static_cast<int>(std::floor(gridY / TILESIZE)) * TILESIZE;
+  snappedPoint.x =
+      static_cast<int>(std::floor((worldX - _isoTileMap.scrollX) / TILESIZE)) *
+      TILESIZE;
+  snappedPoint.y =
+      static_cast<int>(std::floor((worldY - _isoTileMap.scrollY) / TILESIZE)) *
+      TILESIZE;
 
-  point2D renderPoint = snappedPoint;
+  point2D renderPoint;
+  renderPoint.x = snappedPoint.x + _isoTileMap.scrollX;
+  renderPoint.y = snappedPoint.y + _isoTileMap.scrollY;
   convert2dToISO(&renderPoint);
 
+  float offsetX = 16.0f;
+  float offsetY = 16.0f;
+
   tilesTexture.cliprect = tilesRects.at(0);
-  processTexture.textureRender(*renderer, &tilesTexture,
-                               renderPoint.x + centerX + _isoTileMap.scrollX,
-                               renderPoint.y + centerY + _isoTileMap.scrollY);
+  // processTexture.textureRender(*renderer, &tilesTexture,
+  //                              renderPoint.x + centerX - offsetX,
+  //                              renderPoint.y + centerY - offsetY);
 }
 
 } // namespace Core
