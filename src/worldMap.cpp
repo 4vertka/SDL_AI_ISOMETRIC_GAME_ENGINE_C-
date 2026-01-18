@@ -4,89 +4,68 @@
 namespace Core {
 
 void WorldMap::load(const std::vector<std::vector<int>> &levelData) {
-  _grid = levelData;
-  _isoTileMap.mapHeight = static_cast<int>(levelData.size());
-  _isoTileMap.mapWidth =
+  m_grid = levelData;
+  m_camera.mapHeight = static_cast<int>(levelData.size());
+  m_camera.mapWidth =
       (levelData.size() > 0) ? static_cast<int>(levelData.at(0).size()) : 0;
 }
 
-void WorldMap::setTile(int x, int y, int value) {
-  if (y >= 0 && y < _isoTileMap.mapHeight && x >= 0 &&
-      x < _isoTileMap.mapWidth) {
-    _grid[y][x] = value;
-  }
+void WorldMap::projectToIso(Point2D &point) const {
+  float tx = point.x - point.y;
+  float ty = (point.x + point.y) / 2.0f;
+  point.x = tx;
+  point.y = ty;
 }
 
-void WorldMap::initISOEngine(isoTileMap *isoTileMap, int tileSizeInPixels) {
-  if (isoTileMap == nullptr) {
-    SDL_Log("isoTileMap is nullptr\n");
-    return;
-  }
-
-  if (tileSizeInPixels <= 0) {
-    TILESIZE = 16;
-  } else {
-    TILESIZE = tileSizeInPixels;
-  }
-
-  isoTileMap->scrollX = 0;
-  isoTileMap->scrollY = 0;
-  isoTileMap->mapHeight = 0;
-  isoTileMap->mapWidth = 0;
-}
-
-void WorldMap::setISOMapSize(isoTileMap *isoTileMap, int width, int height) {
-  if (isoTileMap == nullptr) {
-    SDL_Log("isoTileMap is nullptr\n");
-    return;
-  }
-
-  isoTileMap->mapWidth = width;
-  isoTileMap->mapHeight = height;
-}
-
-void WorldMap::convert2dToISO(point2D *point) {
-  int tmpX = point->x - point->y;
-  int tmpY = (point->x + point->y) / 2;
-
-  point->x = tmpX;
-  point->y = tmpY;
-}
-
-point2D WorldMap::getTileCoordinates(const point2D &point) const {
-  return {static_cast<int>(point.x / TILESIZE),
-          static_cast<int>(point.y / TILESIZE)};
-}
-
-void WorldMap::drawIsoMouse(SDL_Renderer *renderer) {
-  const int centerX{16 * 30};
-  const int centerY{16 * 5};
-
-  float relX = mouseRect.x - centerX;
-  float relY = mouseRect.y - centerY;
+Point2D WorldMap::screenToGrid(float mouseX, float mouseY) const {
+  float relX = mouseX - CENTER_X - m_cameraCartesian.x;
+  float relY = mouseY - CENTER_Y - m_cameraCartesian.y;
 
   float worldX = (relX / 2.0f + relY);
   float worldY = (relY - relX / 2.0f);
 
-  snappedPoint.x =
-      static_cast<int>(std::floor((worldX - _isoTileMap.scrollX) / TILESIZE)) *
-      TILESIZE;
-  snappedPoint.y =
-      static_cast<int>(std::floor((worldY - _isoTileMap.scrollY) / TILESIZE)) *
-      TILESIZE;
+  return {std::floor(worldX / TILE_SIZE), std::floor(worldY / TILE_SIZE)};
+}
 
-  point2D renderPoint;
-  renderPoint.x = snappedPoint.x + _isoTileMap.scrollX;
-  renderPoint.y = snappedPoint.y + _isoTileMap.scrollY;
-  convert2dToISO(&renderPoint);
+void WorldMap::draw(SDL_Renderer *renderer, ProcessTexture &loader) {
+  for (int i = 0; i < m_camera.mapHeight; ++i) {
+    for (int j = 0; j < m_camera.mapWidth; ++j) {
+      Point2D pt = {(float)(j * TILE_SIZE), (float)(i * TILE_SIZE)};
+      projectToIso(pt);
 
-  float offsetX = 16.0f;
-  float offsetY = 16.0f;
+      int tileID = m_grid[i][j];
+      m_tilesTexture.cliprect = m_tilesRects[tileID];
 
-  tilesTexture.cliprect = tilesRects.at(0);
-  // processTexture.textureRender(*renderer, &tilesTexture,
-  //                              renderPoint.x + centerX - offsetX,
-  //                              renderPoint.y + centerY - offsetY);
+      float finalX = pt.x + CENTER_X + m_cameraCartesian.x;
+      float finalY = pt.y + CENTER_Y + m_cameraCartesian.y;
+
+      loader.textureRender(*renderer, &m_tilesTexture, (int)(finalX - 16),
+                           (int)(finalY - 16));
+    }
+  }
+}
+
+void WorldMap::drawCursor(SDL_Renderer *renderer, ProcessTexture &loader,
+                          const SDL_FRect &mouseRect) {
+
+  Point2D gridPos = screenToGrid(mouseRect.x, mouseRect.y);
+
+  Point2D renderPos = {(gridPos.x * TILE_SIZE), (gridPos.y * TILE_SIZE)};
+
+  projectToIso(renderPos);
+
+  float finalX = renderPos.x + CENTER_X + m_cameraCartesian.x;
+  float finalY = renderPos.y + CENTER_Y + m_cameraCartesian.y;
+
+  m_tilesTexture.cliprect = m_tilesRects[0];
+  loader.textureRender(*renderer, &m_tilesTexture, (int)(finalX - 16),
+                       (int)(finalY - 16));
+}
+
+void WorldMap::setTile(int x, int y, int value) {
+  if (y >= 0 && y < m_camera.mapHeight && x >= 0 && x < m_camera.mapWidth) {
+    m_grid[y][x] = value;
+  }
 }
 
 } // namespace Core

@@ -4,9 +4,9 @@ int main() {
   try {
     Core::Engine engine{"Main window"};
 
-    while (!engine.quitLoop) {
+    while (engine.isRunning()) {
       engine.update();
-      engine.updateInput();
+      // engine.updateInput();
       engine.draw();
     }
   } catch (const std::exception &e) {

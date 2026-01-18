@@ -18,32 +18,25 @@ public:
   Engine(std::string_view windowName);
   ~Engine();
 
-  void draw();
   void update();
-  void updateInput();
+  void draw();
 
-  bool quitLoop{false};
-
-  void setupRect(SDL_FRect *rect, float x, float y, int width, int height);
-
-  void initTileClip();
-
-  void initTexture();
-
-  void getMouseTileClick(float screenX, float screenY, int newTileID);
-  void drawIsoMap();
+  bool isRunning() const { return !m_quitLoop; }
 
 private:
-  std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window{
+  std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> m_window{
       nullptr, SDL_DestroyWindow};
 
-  std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> renderer{
+  std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> m_renderer{
       nullptr, SDL_DestroyRenderer};
 
-  SDL_Event event;
+  SDL_Event m_event;
+  bool m_quitLoop{false};
 
-  ProcessTexture processTexture;
+  WorldMap m_worldMap;
 
-  WorldMap _worldMap;
+  ProcessTexture m_texProcess;
+
+  Point2D m_mousePos{0, 0};
 };
 } // namespace Core

@@ -7,48 +7,44 @@
 
 namespace Core {
 
-struct isoTileMap {
+struct IsoCamera {
   int scrollX{};
   int scrollY{};
   int mapHeight{};
   int mapWidth{};
 };
 
-struct point2D {
-  int x{};
-  int y{};
+struct Point2D {
+  float x{0.0f};
+  float y{0.0f};
 };
 
 class WorldMap {
 public:
-  void initISOEngine(isoTileMap *isoTileMap, int tileSizeInPixels);
-  void setISOMapSize(isoTileMap *isoTileMap, int width, int height);
-
-  void convert2dToISO(point2D *point);
-
-  point2D getTileCoordinates(const point2D &point) const;
-
-  void drawIsoMouse();
+  static constexpr int TILE_SIZE = 16;
+  static constexpr int CENTER_X = TILE_SIZE * 30;
+  static constexpr int CENTER_Y = TILE_SIZE * 5;
 
   void load(const std::vector<std::vector<int>> &levelData);
-
-  int getTile(int x, int y) const { return _grid.at(y).at(x); }
-
   void setTile(int x, int y, int value);
 
-  void drawIsoMouse(SDL_Renderer *renderer);
+  // Math
+  void projectToIso(Point2D &point) const;
+  Point2D screenToGrid(float mouseX, float mouseY) const;
 
-  unsigned int TILESIZE{};
-  isoTileMap _isoTileMap;
-  SDL_FRect mouseRect;
-  textureInfo tilesTexture;
-  std::array<SDL_FRect, NUM_ISOMETRIC_TILES> tilesRects{};
-  float mapScrollSpeed{5};
-  point2D snappedPoint;
-  std::vector<std::vector<int>> _grid{};
+  void draw(SDL_Renderer *renderer, ProcessTexture &loader);
+  void drawCursor(SDL_Renderer *renderer, ProcessTexture &loader,
+                  const SDL_FRect &mouseRect);
+
+  IsoCamera m_camera;
+  Point2D m_cameraCartesian{0, 0};
+  float m_scrollSpeed{0.3f};
+
+  textureInfo m_tilesTexture;
+  std::array<SDL_FRect, 11> m_tilesRects{};
 
 private:
-  ProcessTexture processTexture;
+  std::vector<std::vector<int>> m_grid;
 };
 
 }; // namespace Core
