@@ -12,7 +12,6 @@ Engine::Engine(std::string_view windowName) {
 
   SDL_Window *w;
   SDL_Renderer *r;
-
   if (!SDL_CreateWindowAndRenderer(windowName.data(), WINDOW_WIDTH,
                                    WINDOW_HEIGHT, SDL_WINDOW_RESIZABLE, &w,
                                    &r)) {
@@ -21,6 +20,8 @@ Engine::Engine(std::string_view windowName) {
 
   m_window.reset(w);
   m_renderer.reset(r);
+
+  initIMGUI();
 
   m_worldMap.load(Levels::LargeLevel);
 
@@ -38,6 +39,11 @@ Engine::Engine(std::string_view windowName) {
 }
 
 Engine::~Engine() {
+
+  ImGui_ImplSDLRenderer3_Shutdown();
+  ImGui_ImplSDL3_Shutdown();
+  ImGui::DestroyContext();
+
   m_renderer.reset();
   m_window.reset();
 
@@ -46,7 +52,15 @@ Engine::~Engine() {
 
 void Engine::update() {
 
+  ImGui_ImplSDLRenderer3_NewFrame();
+  ImGui_ImplSDL3_NewFrame();
+  ImGui::NewFrame();
+  ImGui::ShowDemoWindow();
+
   while (SDL_PollEvent(&m_event)) {
+
+    ImGui_ImplSDL3_ProcessEvent(&m_event);
+
     if (m_event.type == SDL_EVENT_QUIT) {
       m_quitLoop = true;
     }
@@ -66,10 +80,21 @@ void Engine::update() {
   uint32_t mouseState = SDL_GetMouseState(&mx, &my);
   m_mousePos = {mx, my};
 
-  if (mouseState & SDL_BUTTON_LMASK) {
-    Point2D gridPos = m_worldMap.screenToGrid(mx, my);
-    m_worldMap.setTile((int)gridPos.x, (int)gridPos.y, 2);
+  if (!ImGui::GetIO().WantCaptureMouse) {
+    if (mouseState & SDL_BUTTON_LMASK) {
+      Point2D gridPos = m_worldMap.screenToGrid(mx, my);
+      m_worldMap.setTile((int)gridPos.x, (int)gridPos.y, 2);
+    }
   }
+
+  ImGui::Begin("Debug tools");
+  ImGui::Text("Camera pos: %.1f, %.1f", m_worldMap.m_cameraCartesian.x,
+              m_worldMap.m_cameraCartesian.y);
+  if (ImGui::Button("Reset Camera")) {
+    m_worldMap.m_cameraCartesian = {0, 0};
+  }
+
+  ImGui::End();
 }
 
 void Engine::draw() {
@@ -81,7 +106,20 @@ void Engine::draw() {
   SDL_FRect mouseRect = {m_mousePos.x, m_mousePos.y, 0, 0};
   m_worldMap.drawCursor(m_renderer.get(), m_texProcess, mouseRect);
 
+  ImGui::Render();
+
+  ImGui_ImplSDLRenderer3_RenderDrawData(ImGui::GetDrawData(), m_renderer.get());
+
   SDL_RenderPresent(m_renderer.get());
+}
+
+void Engine::initIMGUI() {
+  IMGUI_CHECKVERSION();
+  ImGui::CreateContext();
+
+  ImGui_ImplSDL3_InitForSDLRenderer(m_window.get(), m_renderer.get());
+
+  ImGui_ImplSDLRenderer3_Init(m_renderer.get());
 }
 
 } // namespace Core
