@@ -20,12 +20,25 @@ void WorldState::enter(WorldMap &map, ProcessTexture &textureLoader,
   textureLoader.loadTexture(*renderer, &map.m_tilesTexture,
                             "assets/spritesheet.png");
 
-  float x = 0.0f;
-  float y = 0.0f;
+  auto bigLevel = map.generateBigMap(100, 100);
+  map.load(bigLevel);
 
-  for (int i = 0; i < 11; ++i) {
-    map.m_tilesRects[i] = {x, y, 32.0f, 32.0f};
-    x += 32.0f;
+  // float x = 0.0f;
+  // float y = 0.0f;
+  //
+  // for (int i = 0; i < 11; ++i) {
+  //  map.m_tilesRects[i] = {x, y, 32.0f, 32.0f};
+  //  x += 32.0f;
+  //}
+
+  for (int row = 0; row < 10; ++row) {
+    for (int col = 0; col < 12; ++col) {
+      int index = (row * 12) + col;
+      if (index < map.m_tilesRects.size()) {
+        map.m_tilesRects[index] = {(float)(col * 32), (float)(row * 32), 32.0f,
+                                   32.0f};
+      }
+    }
   }
 
   m_Player.initPlayer(renderer);
@@ -37,15 +50,18 @@ void WorldState::handleEvent(SDL_Event &event) {}
 
 void WorldState::update(WorldMap &map, float deltaTime) {
 
+  Point2D isoCam = map.m_cameraCartesian;
+  map.projectToIso(isoCam);
+
   const bool *keystate = SDL_GetKeyboardState(NULL);
   if (keystate[SDL_SCANCODE_W])
-    map.m_cameraCartesian.y -= map.m_scrollSpeed;
-  if (keystate[SDL_SCANCODE_S])
     map.m_cameraCartesian.y += map.m_scrollSpeed;
+  if (keystate[SDL_SCANCODE_S])
+    map.m_cameraCartesian.y -= map.m_scrollSpeed;
   if (keystate[SDL_SCANCODE_A])
-    map.m_cameraCartesian.x -= map.m_scrollSpeed;
-  if (keystate[SDL_SCANCODE_D])
     map.m_cameraCartesian.x += map.m_scrollSpeed;
+  if (keystate[SDL_SCANCODE_D])
+    map.m_cameraCartesian.x -= map.m_scrollSpeed;
 
   m_Player.handleInput(keystate);
   m_Player.updateAnimation(deltaTime);

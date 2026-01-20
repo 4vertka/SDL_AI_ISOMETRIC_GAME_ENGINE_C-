@@ -17,9 +17,6 @@
 
 namespace Core {
 
-constexpr int WINDOW_HEIGHT = 700;
-constexpr int WINDOW_WIDTH = 1200;
-
 class Engine {
 public:
   Engine(std::string_view windowName);
