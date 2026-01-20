@@ -51,5 +51,7 @@ private:
   Point2D m_mousePos{0, 0};
 
   GameState *m_currentState{nullptr};
+
+  uint64_t m_lastTime{0};
 };
 } // namespace Core

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "./mapData.hpp"
+#include "./player.hpp"
 #include "./texture.hpp"
 #include "./worldMap.hpp"
 #include <SDL3/SDL.h>
@@ -14,7 +15,7 @@ public:
   virtual bool exit() = 0;
 
   virtual void handleEvent(SDL_Event &e) = 0;
-  virtual void update(WorldMap &map) = 0;
+  virtual void update(WorldMap &map, float deltaTime) = 0;
   virtual void render(SDL_Renderer *renderer, WorldMap &map,
                       ProcessTexture &loader) = 0;
 
@@ -23,26 +24,25 @@ public:
 private:
 };
 
-class IntroState : public GameState {
+class MenuState : public GameState {
 public:
-  static IntroState *get();
+  static MenuState *get();
 
   void enter(WorldMap &map, ProcessTexture &textureLoader,
              SDL_Renderer *renderer) override;
   bool exit() override;
 
   void handleEvent(SDL_Event &e) override;
-  void update(WorldMap &map) override;
+  void update(WorldMap &map, float deltaTime) override;
   void render(SDL_Renderer *renderer, WorldMap &map,
               ProcessTexture &loader) override;
 
 private:
-  static IntroState m_IntroState;
-  IntroState();
+  static MenuState m_MenuState;
+  MenuState();
 
-  ProcessTexture m_BackgroundTexture;
-
-  ProcessTexture m_MessageTexture;
+  textureInfo m_backgroundTextureInfo{};
+  ProcessTexture m_backgroundTexture{};
 };
 
 class WorldState : public GameState {
@@ -54,7 +54,7 @@ public:
   bool exit() override;
 
   void handleEvent(SDL_Event &event) override;
-  void update(WorldMap &map) override;
+  void update(WorldMap &map, float deltaTime) override;
   void render(SDL_Renderer *renderer, WorldMap &map,
               ProcessTexture &loader) override;
 
@@ -62,6 +62,7 @@ private:
   static WorldState m_WorldState;
 
   WorldState();
+  PlayerClass m_Player;
 };
 
 }; // namespace Core

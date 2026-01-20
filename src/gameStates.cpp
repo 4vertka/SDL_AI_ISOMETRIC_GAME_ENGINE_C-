@@ -28,25 +28,14 @@ void WorldState::enter(WorldMap &map, ProcessTexture &textureLoader,
     x += 32.0f;
   }
 
-  // m_texProcess.textureInit(&m_worldMap.m_tilesTexture, 0, 0, 0, {0, 0},
-  //{0, 0, 0, 0}, SDL_FLIP_NONE);
-  // m_texProcess.loadTexture(*m_renderer,
-  // &m_worldMap.m_tilesTexture,
-  //"assets/spritesheet.png");
-
-  // float x = 0.0f;
-  // float y = 0.0f;
-  // for (int i = 0; i < 11; ++i) {
-  //   m_worldMap.m_tilesRects[i] = {x,
-  //   y, 32.0f, 32.0f}; x += 32.0f;
-  // }
+  m_Player.initPlayer(renderer);
 }
 
 bool WorldState::exit() { return true; }
 
 void WorldState::handleEvent(SDL_Event &event) {}
 
-void WorldState::update(WorldMap &map) {
+void WorldState::update(WorldMap &map, float deltaTime) {
 
   const bool *keystate = SDL_GetKeyboardState(NULL);
   if (keystate[SDL_SCANCODE_W])
@@ -58,13 +47,16 @@ void WorldState::update(WorldMap &map) {
   if (keystate[SDL_SCANCODE_D])
     map.m_cameraCartesian.x += map.m_scrollSpeed;
 
+  m_Player.handleInput(keystate);
+  m_Player.updateAnimation(deltaTime);
+
   float mx, my;
   uint32_t mouseState = SDL_GetMouseState(&mx, &my);
 
   if (!ImGui::GetIO().WantCaptureMouse) {
     if (mouseState & SDL_BUTTON_LMASK) {
       Point2D gridPos = map.screenToGrid(mx, my);
-      map.setTile((int)gridPos.x, (int)gridPos.y, 2); // Change tile to ID 2
+      map.setTile((int)gridPos.x, (int)gridPos.y, 2);
     }
   }
 }
@@ -74,9 +66,46 @@ void WorldState::render(SDL_Renderer *renderer, WorldMap &map,
 
   map.draw(renderer, loader);
 
+  m_Player.render(renderer, map);
+
   float mx, my;
   SDL_GetMouseState(&mx, &my);
   SDL_FRect mouseRect{mx, my, 0, 0};
   map.drawCursor(renderer, loader, mouseRect);
 }
+
+// Manu state
+
+MenuState MenuState::m_MenuState;
+
+MenuState::MenuState() {}
+
+MenuState *MenuState::get() { return &m_MenuState; }
+
+void MenuState::enter(WorldMap &map, ProcessTexture &textureLoader,
+                      SDL_Renderer *renderer) {
+
+  if (!m_backgroundTexture.loadTexture(*renderer, &m_backgroundTextureInfo,
+                                       "assets/isotiles.png")) {
+    SDL_Log("failed to laod textures");
+  }
+}
+
+bool MenuState::exit() { return true; }
+
+void MenuState::handleEvent(SDL_Event &e) {}
+
+void MenuState::update(WorldMap &map, float deltaTime) {
+  ImGui::Begin("Main Menu", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+  ImGui::Text("Welcome to the Isometric Engine");
+
+  ImGui::End();
+}
+
+void MenuState::render(SDL_Renderer *renderer, WorldMap &map,
+                       ProcessTexture &loader) {
+
+  m_backgroundTexture.textureRender(*renderer, &m_backgroundTextureInfo, 0, 0);
+}
+
 }; // namespace Core

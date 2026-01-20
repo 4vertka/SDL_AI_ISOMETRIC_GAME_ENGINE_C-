@@ -10,6 +10,8 @@ Engine::Engine(std::string_view windowName) {
     throw std::runtime_error(SDL_GetError());
   }
 
+  m_lastTime = SDL_GetTicks();
+
   SDL_Window *w;
   SDL_Renderer *r;
   if (!SDL_CreateWindowAndRenderer(windowName.data(), WINDOW_WIDTH,
@@ -24,21 +26,6 @@ Engine::Engine(std::string_view windowName) {
   initIMGUI();
 
   changeState(WorldState::get());
-
-  // m_worldMap.load(Levels::LargeLevel);
-
-  // m_texProcess.textureInit(&m_worldMap.m_tilesTexture, 0, 0, 0, {0, 0},
-  //{0, 0, 0, 0}, SDL_FLIP_NONE);
-  // m_texProcess.loadTexture(*m_renderer,
-  // &m_worldMap.m_tilesTexture,
-  //"assets/spritesheet.png");
-
-  // float x = 0.0f;
-  // float y = 0.0f;
-  // for (int i = 0; i < 11; ++i) {
-  //   m_worldMap.m_tilesRects[i] = {x,
-  //   y, 32.0f, 32.0f}; x += 32.0f;
-  // }
 }
 
 Engine::~Engine() {
@@ -55,10 +42,20 @@ Engine::~Engine() {
 
 void Engine::update() {
 
+  uint64_t currentTime = SDL_GetTicks();
+  float deltaTime = static_cast<float>(currentTime - m_lastTime) / 1000.0f;
+
+  if (deltaTime <= 0.0f)
+    return;
+
+  m_lastTime = currentTime;
+
+  if (deltaTime > 0.1f)
+    deltaTime = 0.1f;
+
   ImGui_ImplSDLRenderer3_NewFrame();
   ImGui_ImplSDL3_NewFrame();
   ImGui::NewFrame();
-  ImGui::ShowDemoWindow();
 
   while (SDL_PollEvent(&m_event)) {
 
@@ -73,36 +70,21 @@ void Engine::update() {
   }
 
   if (m_currentState)
-    m_currentState->update(m_worldMap);
-
-  /*
-  const bool *keystate = SDL_GetKeyboardState(NULL);
-  if (keystate[SDL_SCANCODE_W])
-    m_worldMap.m_cameraCartesian.y -= m_worldMap.m_scrollSpeed;
-  if (keystate[SDL_SCANCODE_S])
-    m_worldMap.m_cameraCartesian.y += m_worldMap.m_scrollSpeed;
-  if (keystate[SDL_SCANCODE_A])
-    m_worldMap.m_cameraCartesian.x -= m_worldMap.m_scrollSpeed;
-  if (keystate[SDL_SCANCODE_D])
-    m_worldMap.m_cameraCartesian.x += m_worldMap.m_scrollSpeed;
-  */
-
-  // float mx, my;
-  // uint32_t mouseState = SDL_GetMouseState(&mx, &my);
-  // m_mousePos = {mx, my};
-
-  // if (!ImGui::GetIO().WantCaptureMouse) {
-  //   if (mouseState & SDL_BUTTON_LMASK) {
-  //     Point2D gridPos = m_worldMap.screenToGrid(mx, my);
-  //     m_worldMap.setTile((int)gridPos.x, (int)gridPos.y, 2);
-  //   }
-  // }
+    m_currentState->update(m_worldMap, deltaTime);
 
   ImGui::Begin("Debug tools");
   ImGui::Text("Camera pos: %.1f, %.1f", m_worldMap.m_cameraCartesian.x,
               m_worldMap.m_cameraCartesian.y);
+  ImGui::Text("FPS: %.1f", 1.0f / deltaTime);
+
   if (ImGui::Button("Reset Camera")) {
     m_worldMap.m_cameraCartesian = {0, 0};
+  }
+  if (ImGui::Button("Menu state", ImVec2(200, 50))) {
+    changeState(MenuState::get());
+  }
+  if (ImGui::Button("Game State", ImVec2(200, 50))) {
+    changeState(WorldState::get());
   }
 
   ImGui::End();
