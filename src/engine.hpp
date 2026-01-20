@@ -1,5 +1,6 @@
 #pragma once
 
+#include "./gameStates.hpp"
 #include "texture.hpp"
 #include "worldMap.hpp"
 #include <SDL3/SDL.h>
@@ -29,6 +30,8 @@ public:
 
   void initIMGUI();
 
+  void changeState(GameState *newState);
+
   bool isRunning() const { return !m_quitLoop; }
 
 private:
@@ -46,5 +49,7 @@ private:
   ProcessTexture m_texProcess;
 
   Point2D m_mousePos{0, 0};
+
+  GameState *m_currentState{nullptr};
 };
 } // namespace Core

@@ -18,7 +18,7 @@ set(IMGUI_SOURCES
 find_package(SDL3 REQUIRED CONFIG REQUIRED COMPONENTS SDL3-shared)
 find_package(SDL3_image REQUIRED)
 
-add_executable(GameEngine ./src/main.cpp ${IMGUI_SOURCES} ./src/engine.cpp ./src/texture.cpp ./src/worldMap.cpp)
+add_executable(GameEngine ./src/main.cpp ${IMGUI_SOURCES} ./src/engine.cpp ./src/texture.cpp ./src/worldMap.cpp ./src/gameStates.cpp)
 
 target_link_libraries(GameEngine PRIVATE 
   SDL3::SDL3
