@@ -17,7 +17,7 @@ public:
   void handleInput(const bool *keystate);
 
   Point2D m_pos{100.0f, 100.0f};
-  float m_PlayerMoveSpeed{0.1f};
+  float m_PlayerMoveSpeed{1.0f};
   bool m_IsMoving{false};
 
 private:

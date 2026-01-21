@@ -21,8 +21,8 @@ Point2D WorldMap::screenToGrid(float mouseX, float mouseY) const {
   Point2D isoCam = m_cameraCartesian;
   projectToIso(isoCam);
 
-  float relX = mouseX - CENTER_X - isoCam.x; // m_cameraCartesian.x;
-  float relY = mouseY - CENTER_Y - isoCam.y; // m_cameraCartesian.y;
+  float relX = mouseX - m_centerX - isoCam.x; // m_cameraCartesian.x;
+  float relY = mouseY - m_centerY - isoCam.y; // m_cameraCartesian.y;
 
   float worldX = (relX / 2.0f + relY);
   float worldY = (relY - relX / 2.0f);
@@ -30,7 +30,8 @@ Point2D WorldMap::screenToGrid(float mouseX, float mouseY) const {
   return {std::floor(worldX / TILE_SIZE), std::floor(worldY / TILE_SIZE)};
 }
 
-void WorldMap::draw(SDL_Renderer *renderer, ProcessTexture &loader) {
+void WorldMap::draw(SDL_Renderer *renderer, ProcessTexture &loader, int screenW,
+                    int screenH) {
 
   Point2D isoCam = m_cameraCartesian;
   projectToIso(isoCam);
@@ -40,11 +41,11 @@ void WorldMap::draw(SDL_Renderer *renderer, ProcessTexture &loader) {
       Point2D pt = {(float)(j * TILE_SIZE), (float)(i * TILE_SIZE)};
       projectToIso(pt);
 
-      float finalX = pt.x + CENTER_X + isoCam.x;
-      float finalY = pt.y + CENTER_Y + isoCam.y;
+      float finalX = pt.x + m_centerX + isoCam.x;
+      float finalY = pt.y + m_centerY + isoCam.y;
 
-      if (finalX < -64.0f || finalX > 1920.0f + 64.0f || finalY < -64.0f ||
-          finalY > 1080.0f + 64.0f) {
+      if (finalX < -64.0f || finalX > screenW + 64.0f || finalY < -64.0f ||
+          finalY > screenH + 64.0f) {
         continue;
       }
 
@@ -72,8 +73,8 @@ void WorldMap::drawCursor(SDL_Renderer *renderer, ProcessTexture &loader,
 
   projectToIso(renderPos);
 
-  float finalX = renderPos.x + CENTER_X + isoCam.x; // m_cameraCartesian.x;
-  float finalY = renderPos.y + CENTER_Y + isoCam.y; // m_cameraCartesian.y;
+  float finalX = renderPos.x + m_centerX + isoCam.x; // m_cameraCartesian.x;
+  float finalY = renderPos.y + m_centerY + isoCam.y; // m_cameraCartesian.y;
 
   m_tilesTexture.cliprect = m_tilesRects[0];
   loader.textureRender(*renderer, &m_tilesTexture, (int)(finalX - 16),
@@ -105,6 +106,11 @@ std::vector<std::vector<int>> WorldMap::generateBigMap(int width, int height) {
     }
   }
   return bigMap;
+}
+
+void WorldMap::updateCenter(int windowW, int windowH) {
+  m_centerX = windowW / 2.0f;
+  m_centerY = windowH / 2.0f;
 }
 
 } // namespace Core

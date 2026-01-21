@@ -19,9 +19,9 @@ void PlayerClass::render(SDL_Renderer *renderer, const WorldMap &map) {
   map.projectToIso(isoCam);
 
   float finalX =
-      isoPos.x + WorldMap::CENTER_X + isoCam.x; // map.m_cameraCartesian.x;
+      isoPos.x + map.m_centerX + isoCam.x; // map.m_cameraCartesian.x;
   float finalY =
-      isoPos.y + WorldMap::CENTER_Y + isoCam.y; // map.m_cameraCartesian.y;
+      isoPos.y + map.m_centerY + isoCam.y; // map.m_cameraCartesian.y;
 
   m_PlayerTextureInfo.cliprect = {(float)(m_currentFrame * 100),
                                   (float)(m_animationRow * 100), 100.0f,

@@ -31,6 +31,10 @@ public:
 
   bool isRunning() const { return !m_quitLoop; }
 
+  int m_windowWidth{1920};
+  int m_windowHeight{1080};
+  void updateWindowSize(int w, int h);
+
 private:
   std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> m_window{
       nullptr, SDL_DestroyWindow};

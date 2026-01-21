@@ -14,11 +14,13 @@ Engine::Engine(std::string_view windowName) {
 
   SDL_Window *w;
   SDL_Renderer *r;
-  if (!SDL_CreateWindowAndRenderer(windowName.data(), WINDOW_WIDTH,
-                                   WINDOW_HEIGHT, SDL_WINDOW_RESIZABLE, &w,
+  if (!SDL_CreateWindowAndRenderer(windowName.data(), m_windowWidth,
+                                   m_windowHeight, SDL_WINDOW_RESIZABLE, &w,
                                    &r)) {
     throw std::runtime_error(SDL_GetError());
   }
+
+  SDL_SetRenderVSync(r, 1);
 
   m_window.reset(w);
   m_renderer.reset(r);
@@ -65,8 +67,12 @@ void Engine::update() {
       m_quitLoop = true;
     }
 
+    if (m_event.type == SDL_EVENT_WINDOW_RESIZED) {
+      updateWindowSize(m_event.window.data1, m_event.window.data2);
+    }
+
     if (m_currentState)
-      m_currentState->handleEvent(m_event);
+      m_currentState->handleEvent(m_event, m_worldMap);
   }
 
   if (m_currentState)
@@ -100,7 +106,8 @@ void Engine::draw() {
   // m_worldMap.drawCursor(m_renderer.get(), m_texProcess, mouseRect);
 
   if (m_currentState)
-    m_currentState->render(m_renderer.get(), m_worldMap, m_texProcess);
+    m_currentState->render(m_renderer.get(), m_worldMap, m_texProcess,
+                           m_windowWidth, m_windowHeight);
 
   ImGui::Render();
 
@@ -124,6 +131,11 @@ void Engine::changeState(GameState *newState) {
   m_currentState = newState;
   if (m_currentState)
     m_currentState->enter(m_worldMap, m_texProcess, m_renderer.get());
+}
+
+void Engine::updateWindowSize(int w, int h) {
+  m_windowWidth = w;
+  m_windowHeight = h;
 }
 
 } // namespace Core

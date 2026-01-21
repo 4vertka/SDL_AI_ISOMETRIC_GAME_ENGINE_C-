@@ -46,7 +46,14 @@ void WorldState::enter(WorldMap &map, ProcessTexture &textureLoader,
 
 bool WorldState::exit() { return true; }
 
-void WorldState::handleEvent(SDL_Event &event) {}
+void WorldState::handleEvent(SDL_Event &event, WorldMap &map) {
+  if (event.type == SDL_EVENT_WINDOW_RESIZED) {
+    int newW = event.window.data1;
+    int newH = event.window.data2;
+
+    map.updateCenter(newW, newH);
+  }
+}
 
 void WorldState::update(WorldMap &map, float deltaTime) {
 
@@ -78,9 +85,9 @@ void WorldState::update(WorldMap &map, float deltaTime) {
 }
 
 void WorldState::render(SDL_Renderer *renderer, WorldMap &map,
-                        ProcessTexture &loader) {
+                        ProcessTexture &loader, int screenW, int screenH) {
 
-  map.draw(renderer, loader);
+  map.draw(renderer, loader, screenW, screenH);
 
   m_Player.render(renderer, map);
 
@@ -109,7 +116,7 @@ void MenuState::enter(WorldMap &map, ProcessTexture &textureLoader,
 
 bool MenuState::exit() { return true; }
 
-void MenuState::handleEvent(SDL_Event &e) {}
+void MenuState::handleEvent(SDL_Event &e, WorldMap &map) {}
 
 void MenuState::update(WorldMap &map, float deltaTime) {
   ImGui::Begin("Main Menu", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
@@ -119,7 +126,7 @@ void MenuState::update(WorldMap &map, float deltaTime) {
 }
 
 void MenuState::render(SDL_Renderer *renderer, WorldMap &map,
-                       ProcessTexture &loader) {
+                       ProcessTexture &loader, int screenW, int screenH) {
 
   m_backgroundTexture.textureRender(*renderer, &m_backgroundTextureInfo, 0, 0);
 }
