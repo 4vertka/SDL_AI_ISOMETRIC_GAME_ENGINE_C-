@@ -1,0 +1,13 @@
+/home/alex/cpp/sdl_try2/build/CMakeFiles/GameEngine.dir
+/home/alex/cpp/sdl_try2/build/CMakeFiles/edit_cache.dir
+/home/alex/cpp/sdl_try2/build/CMakeFiles/rebuild_cache.dir
+/home/alex/cpp/sdl_try2/build/CMakeFiles/list_install_components.dir
+/home/alex/cpp/sdl_try2/build/CMakeFiles/install.dir
+/home/alex/cpp/sdl_try2/build/CMakeFiles/install/local.dir
+/home/alex/cpp/sdl_try2/build/CMakeFiles/install/strip.dir
+/home/alex/cpp/sdl_try2/build/_deps/entt-build/CMakeFiles/edit_cache.dir
+/home/alex/cpp/sdl_try2/build/_deps/entt-build/CMakeFiles/rebuild_cache.dir
+/home/alex/cpp/sdl_try2/build/_deps/entt-build/CMakeFiles/list_install_components.dir
+/home/alex/cpp/sdl_try2/build/_deps/entt-build/CMakeFiles/install.dir
+/home/alex/cpp/sdl_try2/build/_deps/entt-build/CMakeFiles/install/local.dir
+/home/alex/cpp/sdl_try2/build/_deps/entt-build/CMakeFiles/install/strip.dir

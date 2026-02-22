@@ -1,7 +1,10 @@
 cmake_minimum_required(VERSION 3.5)
 project(GameEngine)
 
+add_library(entt INTERFACE)
+
 file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/assets" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
+
 
 include_directories(external/imgui external/imgui/backends)
 
